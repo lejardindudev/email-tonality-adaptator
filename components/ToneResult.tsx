@@ -1,0 +1,42 @@
+'use client'
+
+import { useState } from 'react'
+
+interface ToneResultProps {
+  result: string
+  onReinject: (result: string) => void
+}
+
+export default function ToneResult({ result, onReinject }: ToneResultProps) {
+  const [copied, setCopied] = useState(false)
+
+  async function handleCopy() {
+    await navigator.clipboard.writeText(result)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <textarea
+        readOnly
+        value={result}
+        className="min-h-[150px] rounded-md border border-gray-300 bg-gray-50 p-3 resize-y"
+      />
+      <div className="flex gap-2">
+        <button
+          onClick={handleCopy}
+          className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium transition-colors hover:bg-gray-50"
+        >
+          {copied ? 'Copié !' : 'Copier'}
+        </button>
+        <button
+          onClick={() => onReinject(result)}
+          className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium transition-colors hover:bg-gray-50"
+        >
+          Utiliser comme entrée
+        </button>
+      </div>
+    </div>
+  )
+}
