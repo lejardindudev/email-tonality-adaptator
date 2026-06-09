@@ -1,36 +1,110 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Email Tonality Adaptator
 
-## Getting Started
+Paste an email, pick a tone, get an instant rewrite. One-click copy.
 
-First, run the development server:
+Built with Next.js + Mistral API — conceived entirely via an AI-powered workflow.
+
+---
+
+## What it does
+
+- Paste any email text
+- Select one of 5 tone presets: **Synthétique, Neutre, Décontracté, Agressif, Empathique**
+- Mistral rewrites it instantly
+- Copy result in one click — or reinject it as input to chain transformations
+
+---
+
+## How it was built — AI-powered conception
+
+This project follows a structured AI-assisted development methodology:
+
+```
+1. Plan        →  Define scope, constraints, and success criteria with the AI
+2. PRD         →  Write a full Product Requirements Document (see docs/prd-email-tonality-adaptator.md)
+3. Sub-agents  →  Delegate implementation tasks to specialized AI sub-agents
+                  (route handler, lib layer, components, wiring)
+```
+
+Each layer was implemented independently by a sub-agent working from the PRD as source of truth — no ad-hoc coding, no scope creep.
+
+---
+
+## Stack
+
+| Layer       | Tech                                      |
+|-------------|-------------------------------------------|
+| Framework   | Next.js (App Router)                      |
+| Language    | TypeScript                                |
+| LLM         | Mistral API (`mistral-small-latest`)      |
+| Deployment  | Local (`next dev`) → Vercel (`main`)      |
+
+---
+
+## File structure
+
+```
+app/
+├── page.tsx                  # State owner: content + result
+├── layout.tsx                # Root layout
+├── api/adapt/route.ts        # POST handler → lib/mistral.ts
+lib/
+├── mistral.ts                # adaptTone(), typed error classes
+└── tones.ts                  # 5 tone configs (key, label, systemPrompt)
+components/
+├── ToneForm.tsx              # Client Component: input + tone selector
+└── ToneResult.tsx            # Client Component: result + copy + reinject
+docs/
+└── prd-email-tonality-adaptator.md
+```
+
+---
+
+## Setup
+
+**1. Clone and install**
+
+```bash
+npm install
+```
+
+**2. Create `.env.local`**
+
+```bash
+MISTRAL_API_KEY=your_key_here
+MISTRAL_MODEL=mistral-small-latest   # optional
+```
+
+**3. Run**
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## API
 
-## Learn More
+**POST `/api/adapt`**
 
-To learn more about Next.js, take a look at the following resources:
+```
+Request:  { content: string, tone: "synthetique" | "neutre" | "decontracte" | "agressif" | "empathique" }
+Response: { result: string }
+Errors:   { error: { code: string, message: string } }
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Typed error codes: `MISTRAL_AUTH_ERROR` (401) · `MISTRAL_QUOTA_EXCEEDED` (429) · `MISTRAL_UNREACHABLE` (503)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## Deploy
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Push to `main` → Vercel auto-deploys. Set `MISTRAL_API_KEY` in the Vercel dashboard.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## Out of scope
+
+Streaming · Auth · History · Custom tones · PDF export · Direct email send
